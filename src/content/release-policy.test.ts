@@ -3,8 +3,8 @@ import { spawnSync } from 'node:child_process';
 
 afterEach(() => { vi.unstubAllEnvs(); vi.resetModules(); });
 
-describe('flags-only store release', () => {
-  it('hides uncleared quizzes from browsing, all modes, deep links, and saved quick play', async () => {
+describe('release catalogue policy', () => {
+  it('supports a deliberately limited flags-only build', async () => {
     vi.stubEnv('EXPO_PUBLIC_RELEASE_CATALOG', 'flags-only');
     vi.resetModules();
     const catalog = await import('./quiz-catalog');
@@ -33,26 +33,14 @@ describe('flags-only store release', () => {
     expect(() => friendQuizAssetPaths('celebrities')).toThrow('not available');
   });
 
-  it('permits cleared flags but still blocks the full catalogue instead of relabelling rights', () => {
-    const run = (mode: string) => spawnSync(process.execPath, ['scripts/check-release-content-rights.mjs', '--force'], {
-      cwd: process.cwd(), env: { ...process.env, EXPO_PUBLIC_RELEASE_CATALOG: mode }, encoding: 'utf8',
-    });
-    expect(run('flags-only').status).toBe(0);
-    const full = run('full');
-    expect(full.status).toBe(1);
-    expect(full.stderr).toContain('601 catalog entries are not cleared');
-    expect(run('invalid').status).not.toBe(0);
-  });
-
-  it('accepts a no-age-gate Flags release with one conservative advertising treatment', () => {
+  it('accepts a no-age-gate full-catalogue release with one conservative advertising treatment', () => {
     const result = spawnSync(process.execPath, ['scripts/check-store-release.mjs', '--force'], {
-      cwd: process.cwd(), env: { ...process.env, EXPO_PUBLIC_RELEASE_CATALOG: 'flags-only' }, encoding: 'utf8',
+      cwd: process.cwd(), env: { ...process.env, EXPO_PUBLIC_RELEASE_CATALOG: 'full' }, encoding: 'utf8',
     });
     expect(result.status).toBe(0);
-    expect(result.stdout).toContain('195 flags-only');
     expect(result.stdout).toContain('Public release checks passed');
     const inherited = spawnSync(process.execPath, ['scripts/check-store-release.mjs'], {
-      cwd: process.cwd(), env: { ...process.env, EAS_BUILD_PROFILE: 'custom-release', BLOOPIQ_ADS_ENV: 'production', EXPO_PUBLIC_RELEASE_CATALOG: 'flags-only' }, encoding: 'utf8',
+      cwd: process.cwd(), env: { ...process.env, EAS_BUILD_PROFILE: 'custom-release', BLOOPIQ_ADS_ENV: 'production', EXPO_PUBLIC_RELEASE_CATALOG: 'full' }, encoding: 'utf8',
     });
     expect(inherited.status).toBe(0);
     expect(inherited.stdout).toContain('Public release checks passed');

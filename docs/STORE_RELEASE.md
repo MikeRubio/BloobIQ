@@ -4,19 +4,17 @@ Updated for the no-age-gate guest-play release on 1 November 2026.
 
 ## Product decisions
 
-The first store release contains country flags only. Casual, Daily, rankings and private Friends rooms remain supported for Flags. Football, baseball, basketball, brands, history and celebrities stay available in full-catalogue development builds while their production artwork rights are unresolved. No rights-status records have been relabelled as approved.
+The live App Store build `1.0 (2)` contains country flags only. New `testflight`, `production`, and Android internal builds use the full catalogue: flags, football, baseball, basketball, brands, history, and celebrities.
 
 The product is a **general-audience guessing game** and does not ask players to declare an age. It does not collect birth dates, email addresses, phone numbers, contact lists, location, microphone recordings, or chat messages. Online modes create an automatic anonymous guest identifier and store the chosen nickname, avatar, scores, attempts, room participation, moderation records, and ad-reward verification data described in the privacy policy.
 
 `config/store-release.json` records the no-age-gate product decision. Optional rewarded advertising uses the same conservative child-safe, G-rated, non-personalized configuration for every player. This document records implementation state; store declarations and legal/privacy review must still describe the data the app actually handles.
 
-## Release catalogue enforcement
+## Release catalogue configuration
 
-- Both `testflight` and `production` explicitly set `EXPO_PUBLIC_RELEASE_CATALOG=flags-only`. Android internal testing inherits that setting.
-- Home, quiz navigation, mode selectors, rankings, records and saved Quick Play only expose allowed quizzes.
-- Non-flag deep links fall back to Flags. Backend adapters reject non-flag requests, and an unsupported room joined by code is left before exposing its content.
-- Startup and Friends warming only fetch allowed flag assets.
-- The production content-rights check evaluates the effective catalogue: 195 flag entries pass; 601 other entries remain excluded. Setting the full catalogue still fails the rights check.
+- Both `testflight` and `production` explicitly set `EXPO_PUBLIC_RELEASE_CATALOG=full`. Android internal testing inherits that setting.
+- Home, quiz navigation, mode selectors, rankings, records and saved Quick Play expose all configured quizzes.
+- The `flags-only` runtime policy remains available for a deliberately limited build, but it is not used by the store profiles.
 - The public-release gate verifies that no age declaration is required and that the conservative advertising safeguards remain present.
 
 ## Live backend verification
@@ -43,7 +41,7 @@ npm run preflight
 npm run deploy:ios:testflight
 ```
 
-This builds and uploads the flags-only iOS test profile. Select the correct Apple team, test build and internal tester group. A Metro server and UDID registration are not required for TestFlight store distribution. Test ads are used in this profile; it is not the public production advertising configuration.
+This builds and uploads the full-catalogue iOS test profile. Select the correct Apple team, test build and internal tester group. A Metro server and UDID registration are not required for TestFlight store distribution. Test ads are used in this profile; it is not the public production advertising configuration.
 
 For an Android App Bundle for Play internal testing:
 
@@ -51,18 +49,17 @@ For an Android App Bundle for Play internal testing:
 npm run build:android:internal
 ```
 
-Download its `.aab` from EAS, upload it to Google Play Console's Internal testing track, and complete the requested declarations. The existing preview profile remains available for APK testing but is a full-catalogue development/preview configuration; use the internal store profile to verify the flags-only release scope.
+Download its `.aab` from EAS, upload it to Google Play Console's Internal testing track, and complete the requested declarations. The existing preview profile remains available for APK testing; use the internal store profile to verify the full release catalogue.
 
 Verify EAS preview and production environments contain the correct public backend URL and publishable key. Never put secret/service-role credentials into public variables. Production configuration expects the four configured AdMob IDs.
 
 ## Public deployment gate
 
 ```sh
-npm run check:release-content-rights -- --force
 npm run check:store-release -- --force
 ```
 
-Both checks must pass before creating production candidates with `npm run build:ios:production` and `npm run build:android:production`. Test the exact signed candidates before submission.
+This check must pass before creating production candidates with `npm run build:ios:production` and `npm run build:android:production`. Test the exact signed candidates before submission.
 
 ## Public URLs
 

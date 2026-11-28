@@ -1,7 +1,7 @@
 begin;
 
 create extension if not exists pgtap with schema extensions;
-select plan(102);
+select plan(104);
 
 select ok((select relrowsecurity from pg_class where oid = 'public.guest_profiles'::regclass), 'profiles use RLS');
 select ok((select relrowsecurity from pg_class where oid = 'public.daily_attempts'::regclass), 'attempts use RLS');
@@ -20,6 +20,11 @@ select ok((select relrowsecurity from pg_class where oid = 'private.flag_content
 select ok((select relrowsecurity from pg_class where oid = 'private.daily_challenge_rounds'::regclass), 'private rounds use RLS');
 select ok((select relrowsecurity from pg_class where oid = 'private.quiz_content'::regclass), 'generic quiz content uses RLS');
 select is((select count(*) from private.quiz_content where content_version = 'flags-195-v1'), 195::bigint, 'hosted flag pack contains 195 sovereign states');
+select is((select count(*) from private.quiz_content where content_version = 'flags-195-v1' and metadata->>'scope' = 'country-flag'), 195::bigint, 'every hosted flag exposes the casual content type');
+select ok(
+  exists(select 1 from pg_constraint where conrelid = 'private.quiz_content'::regclass and conname = 'quiz_content_scope_required' and convalidated),
+  'quiz content requires a validated non-empty scope'
+);
 select is((select count(*) from private.quiz_content where content_version = 'football-v1'), 17::bigint, 'hosted football pack contains all requested identities');
 select is((select count(*) from private.quiz_content where content_version = 'football-v1' and rights_status = 'trademark_reviewed_approved'), 17::bigint, 'all football identities record project-owner approval');
 select is((select count(*) from private.quiz_content where content_version = 'football-symbols-v2'), 10::bigint, 'archived football symbol pack remains immutable');

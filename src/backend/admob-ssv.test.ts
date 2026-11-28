@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  derEcdsaToP1363,
   isAdmobConsoleVerification,
   isAllowedAdmobUnit,
   parseSsvUrl,
@@ -29,12 +30,18 @@ const pem = (bytes: ArrayBuffer) => {
 async function signedUrl(query: string) {
   const keys = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']);
   const rawSignature = new Uint8Array(await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, keys.privateKey, new TextEncoder().encode(query)));
-  const signature = rawSignature[0] === 0x30 ? rawSignature : p1363ToDer(rawSignature);
+  const signature = rawSignature.length === 64 ? p1363ToDer(rawSignature) : rawSignature;
   const publicKey = pem(await crypto.subtle.exportKey('spki', keys.publicKey));
   return { url: `https://example.com?${query}&signature=${encodeURIComponent(base64Url(signature))}&key_id=7`, publicKey };
 }
 
 describe('AdMob SSV signature verification', () => {
+  it('accepts a raw P-256 signature whose first byte matches the DER sequence marker', () => {
+    const raw = new Uint8Array(64);
+    raw[0] = 0x30;
+    expect(derEcdsaToP1363(raw)).toEqual(raw);
+  });
+
   it('verifies the exact unmodified query bytes', async () => {
     const signed = await signedUrl('ad_unit=test%2Funit&reward_amount=1&reward_item=revive&transaction_id=abc&custom_data=ref');
     await expect(verifySsvSignature(parseSsvUrl(signed.url), signed.publicKey)).resolves.toBe(true);

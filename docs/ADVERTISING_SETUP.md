@@ -2,9 +2,9 @@
 
 ## Current release gate
 
-Public production advertising remains disabled. The published privacy policy describes current processing; the all-ages online children's privacy implementation and its verification remain the public-release blocker. Publishing an AdMob consent message is only one privacy control; it does not complete children's privacy, store audience, or data-disclosure requirements.
+The `production` EAS profile is configured to enable live rewarded advertising, but it must not be submitted publicly yet. The published privacy policy still says production advertising is disabled. Before a live-ad release, either update the policy and complete the Play target-audience/Families, Data safety, legal, and physical-device acceptance work, or disable production advertising so the binary matches the current policy. The `android-internal` profile remains suitable for Play internal testing because it uses Google test inventory.
 
-Use an adult tester for the `ads-qa` session. The app intentionally does not globally mark BloopIQ's mixed-age audience as adults and does not set under-age or child-directed tags without an age-aware product and legal decision.
+Use a registered test device for the `ads-qa` session. All ad requests use the conservative G-rated, non-personalized, child-directed and under-age treatment. Those SDK settings do not replace accurate store declarations or the target-audience/legal decision.
 
 ## Placement and build modes
 
@@ -60,7 +60,7 @@ Settings links to the published privacy policy:
 
 <https://bloopiq-privacy.merry-coin-3817.chatgpt.site/>
 
-The policy is effective 1 November 2026 and covers guest accounts, public game information, moderation, providers, disabled production advertising, retention, deletion and privacy rights. It accurately identifies the current adult internal-testing scope and does not claim a parental-consent flow exists. Publishing it does not clear the separate all-ages online release gate.
+The policy is effective 1 November 2026 and covers guest accounts, public game information, moderation, providers, test advertising, retention, deletion and privacy rights. It currently states that production advertising is disabled, so it does not match a live-ad production binary. Publishing an updated policy alone would not clear the separate target-audience, store-declaration, legal, and device-acceptance gates.
 
 Support: <https://bloopiq-privacy.merry-coin-3817.chatgpt.site/support.html>
 

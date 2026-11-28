@@ -27,10 +27,10 @@ function trimInteger(bytes: Uint8Array): Uint8Array {
 
 /** Converts Google's ASN.1 DER ECDSA signature to the P1363 form WebCrypto expects. */
 export function derEcdsaToP1363(signature: Uint8Array): Uint8Array {
-  if (signature[0] !== 0x30) {
-    if (signature.length === 64) return signature;
-    throw new Error('Invalid ECDSA signature sequence.');
-  }
+  // P-256 P1363 signatures are always 64 bytes. Check the fixed length before
+  // the DER sequence marker because a valid raw `r` value may begin with 0x30.
+  if (signature.length === 64) return signature;
+  if (signature[0] !== 0x30) throw new Error('Invalid ECDSA signature sequence.');
   let offset = 1;
   let sequenceLength = signature[offset++]!;
   if (sequenceLength & 0x80) {

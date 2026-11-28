@@ -250,7 +250,7 @@ async function main() {
       displayName, assetPath, difficulty: easyFlags.has(code) ? 'easy' : hardFlags.has(code) ? 'hard' : 'medium',
       sourcePageUrl: 'https://github.com/hampusborgos/country-flags', sourceAssetUrl,
       rightsStatus: 'public_domain_national_symbol', attribution: `hampusborgos/country-flags ${flagPackageVersion} (PD)`,
-      metadata: { iso2: code.toUpperCase(), sourceCommit: flagCommit }, ...file,
+      metadata: { scope: 'country-flag', iso2: code.toUpperCase(), sourceCommit: flagCommit }, ...file,
     };
   });
 

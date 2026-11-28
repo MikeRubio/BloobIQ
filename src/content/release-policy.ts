@@ -1,7 +1,7 @@
 import type { QuizCategoryId } from '@/backend/types';
 
 // Expo inlines this public value into the standalone JavaScript bundle.
-// Store profiles explicitly set flags-only; development retains the full catalogue.
+// Store profiles explicitly select their catalogue; development defaults to full.
 export const flagsOnlyRelease = process.env.EXPO_PUBLIC_RELEASE_CATALOG === 'flags-only';
 export const availableQuizIds: readonly QuizCategoryId[] = flagsOnlyRelease
   ? ['flags']

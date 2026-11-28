@@ -39,7 +39,7 @@
       },
       "env": {
         "BLOOPIQ_ADS_ENV": "test",
-        "EXPO_PUBLIC_RELEASE_CATALOG": "flags-only"
+        "EXPO_PUBLIC_RELEASE_CATALOG": "full"
       }
     },
     "production": {
@@ -51,7 +51,7 @@
       "env": {
         "BLOOPIQ_ADS_ENV": "production",
         "BLOOPIQ_ENABLE_PRODUCTION_ADS": "true",
-        "EXPO_PUBLIC_RELEASE_CATALOG": "flags-only"
+        "EXPO_PUBLIC_RELEASE_CATALOG": "full"
       },
       "android": {
         "buildType": "app-bundle"
@@ -66,6 +66,10 @@
   },
   "submit": {
     "testflight": {},
-    "production": {}
+    "production": {
+      "ios": {
+        "ascAppId": "6829068537"
+      }
+    }
   }
 }

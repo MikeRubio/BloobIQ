@@ -49,6 +49,7 @@ describe('hosted quiz content manifest', () => {
     expect(new Set(flags.map((item) => item.metadata.iso2)).size).toBe(195);
     expect(flags.map((item) => item.metadata.iso2)).toEqual(expect.arrayContaining(['PS', 'VA']));
     expect(flags.every((item) => item.contentVersion === 'flags-195-v1')).toBe(true);
+    expect(flags.every((item) => item.metadata.scope === 'country-flag')).toBe(true);
   });
 
   it.each([
